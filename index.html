@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marie Menu Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #faf7f2;
+    --warm: #f0e8d8;
+    --brown: #3d2b1f;
+    --rust: #c4622d;
+    --sage: #7a8c6e;
+    --gold: #d4a853;
+    --light-sage: #e8ede5;
+    --border: #d8cec0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--brown);
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--brown);
+    color: var(--cream);
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+  }
+
+  header span {
+    font-size: 0.85rem;
+    color: var(--gold);
+    font-weight: 300;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  nav {
+    background: var(--warm);
+    border-bottom: 2px solid var(--border);
+    display: flex;
+    gap: 0;
+    padding: 0 2rem;
+  }
+
+  nav button {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    padding: 1rem 1.5rem;
+    border: none;
+    background: transparent;
+    color: var(--brown);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s;
+    letter-spacing: 0.03em;
+  }
+
+  nav button:hover { color: var(--rust); }
+  nav button.active {
+    color: var(--rust);
+    border-bottom-color: var(--rust);
+    font-weight: 700;
+  }
+
+  .tab { display: none; padding: 2rem; max-width: 1200px; margin: 0 auto; }
+  .tab.active { display: block; }
+
+  /* -------- RECETTES -------- */
+  .recipes-layout {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+  }
+
+  .card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    margin-bottom: 1.2rem;
+    color: var(--brown);
+  }
+
+  label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-bottom: 0.3rem;
+    margin-top: 0.9rem;
+  }
+
+  input[type="text"], input[type="number"], select {
+    width: 100%;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    background: var(--cream);
+    color: var(--brown);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input:focus, select:focus { border-color: var(--rust); }
+
+  .ingredient-row {
+    display: grid;
+    grid-template-columns: 1fr 80px 90px 28px;
+    gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    position: relative;
+  }
+
+  .ingredient-row input { margin-top: 0; }
+
+  .btn {
+    padding: 0.6rem 1.2rem;
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-primary { background: var(--rust); color: white; }
+  .btn-primary:hover { background: #a8511f; }
+  .btn-secondary { background: var(--light-sage); color: var(--sage); }
+  .btn-secondary:hover { background: #d5ddd0; }
+  .btn-icon {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    background: #fde8e0;
+    color: var(--rust);
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+  }
+  .btn-icon:hover { background: #f9c9b6; }
+
+  .btn-row { display: flex; gap: 0.7rem; margin-top: 1.2rem; }
+
+  .recipe-list { display: flex; flex-direction: column; gap: 0.8rem; }
+
+  .recipe-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    background: white;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .recipe-card:hover { border-color: var(--rust); }
+  .recipe-card.selected { border-color: var(--rust); background: #fff8f5; }
+
+  .recipe-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .recipe-card p {
+    font-size: 0.8rem;
+    color: var(--sage);
+  }
+
+  .recipe-card .del-btn {
+    position: absolute;
+    top: 0.7rem; right: 0.7rem;
+    background: transparent;
+    border: none;
+    color: #ccc;
+    cursor: pointer;
+    font-size: 1.1rem;
+    transition: color 0.2s;
+  }
+  .recipe-card .del-btn:hover { color: var(--rust); }
+
+  /* -------- PLANNING -------- */
+  .planning-grid {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  th {
+    background: var(--brown);
+    color: var(--cream);
+    font-family: 'Playfair Display', serif;
+    font-size: 0.95rem;
+    font-weight: 400;
+    padding: 1rem;
+    text-align: center;
+  }
+
+  td {
+    border: 1px solid var(--border);
+    padding: 0.7rem;
+    vertical-align: top;
+    min-width: 140px;
+  }
+
+  .meal-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--sage);
+    padding: 0.6rem 1rem;
+    background: var(--light-sage);
+    border-right: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  .meal-cell select {
+    font-size: 0.82rem;
+    padding: 0.4rem 0.6rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .meal-cell .persons-input {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    color: var(--sage);
+  }
+
+  .meal-cell .persons-input input {
+    width: 50px;
+    padding: 0.3rem 0.5rem;
+    font-size: 0.8rem;
+  }
+
+  .meal-cell .selected-recipe-tag {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--rust);
+    font-family: 'Playfair Display', serif;
+  }
+
+  /* -------- COURSES -------- */
+  .courses-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .courses-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    flex: 1;
+  }
+
+  .shopping-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 0.8rem;
+  }
+
+  .shopping-item {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.9rem 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    transition: all 0.2s;
+  }
+
+  .shopping-item.checked {
+    opacity: 0.5;
+    text-decoration: line-through;
+  }
+
+  .shopping-item input[type="checkbox"] {
+    width: 18px; height: 18px;
+    accent-color: var(--sage);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .shopping-item .item-name {
+    font-weight: 500;
+    font-size: 0.95rem;
+    flex: 1;
+  }
+
+  .shopping-item .item-qty {
+    font-size: 0.85rem;
+    color: var(--rust);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 3rem;
+    color: var(--border);
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+  }
+
+  .summary-bar {
+    background: var(--light-sage);
+    border-radius: 10px;
+    padding: 1rem 1.5rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.85rem;
+    color: var(--sage);
+    font-weight: 500;
+  }
+
+  .summary-bar strong { color: var(--brown); }
+
+  .ingredient-wrapper {
+    position: relative;
+    flex: 1;
+  }
+
+  .autocomplete-list {
+    position: absolute;
+    top: 100%;
+    left: 0; right: 0;
+    background: white;
+    border: 1px solid var(--rust);
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    z-index: 100;
+    max-height: 180px;
+    overflow-y: auto;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+
+  .autocomplete-item {
+    padding: 0.5rem 0.8rem;
+    font-size: 0.88rem;
+    cursor: pointer;
+    color: var(--brown);
+    transition: background 0.15s;
+  }
+
+  .autocomplete-item:hover, .autocomplete-item.active {
+    background: #fff3ee;
+    color: var(--rust);
+    font-weight: 500;
+  }
+
+  .autocomplete-item mark {
+    background: transparent;
+    color: var(--rust);
+    font-weight: 700;
+  }
+
+  @media (max-width: 768px) {
+    .recipes-layout { grid-template-columns: 1fr; }
+    .tab { padding: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🥗 Marie Menu Planner</h1>
+  <span id="sync-status" style="font-size:0.75rem;margin-left:auto;">⏳ Chargement...</span>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('recettes')">📖 Mes Recettes</button>
+  <button onclick="showTab('planning')">📅 Planning</button>
+  <button onclick="showTab('courses')">🛒 Liste de Courses</button>
+</nav>
+
+<div id="recettes" class="tab active">
+  <div class="recipes-layout">
+    <!-- Formulaire -->
+    <div class="card">
+      <h2 id="form-title">Nouvelle Recette</h2>
+
+      <label>Nom de la recette</label>
+      <input type="text" id="recipe-name" placeholder="Ex: Spaghetti Carbonara">
+
+      <div style="margin-top:1rem;">
+        <label style="margin-top:0;">Ingrédients <span style="color:var(--border);font-size:0.75rem;">(quantités pour 1 personne)</span></label>
+        <div id="ingredients-list">
+          <div class="ingredient-row">
+            <input type="text" placeholder="Ingrédient">
+            <input type="number" placeholder="Qté" min="0" step="any">
+            <input type="text" placeholder="Unité (g, ml…)">
+            <button class="btn-icon" onclick="removeIngredient(this)">×</button>
+          </div>
+        </div>
+        <button class="btn btn-secondary" onclick="addIngredient()" style="margin-top:0.7rem;width:100%;">+ Ajouter un ingrédient</button>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="saveRecipe()" style="flex:1;" id="save-btn">Enregistrer</button>
+        <button class="btn btn-secondary" onclick="cancelEdit()" id="cancel-btn" style="display:none;">Annuler</button>
+      </div>
+    </div>
+
+    <!-- Liste des recettes -->
+    <div>
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem;">
+          <h2 style="margin:0;">Mes Recettes (<span id="recipe-count">0</span>)</h2>
+          <button class="btn btn-secondary" onclick="importExcelRecipes()" style="font-size:0.8rem;padding:0.4rem 0.8rem;">📥 Importer mes recettes</button>
+        </div>
+        <div class="recipe-list" id="recipe-list">
+          <div class="empty-state" id="no-recipes">Aucune recette. Commencez par en créer une !</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="planning" class="tab">
+  <div style="margin-bottom:1rem;display:flex;align-items:center;gap:1rem;">
+    <h2 style="font-family:'Playfair Display',serif;font-size:1.5rem;">Planning de la Semaine</h2>
+    <button class="btn btn-secondary" onclick="clearPlanning()">Effacer tout</button>
+  </div>
+  <div class="planning-grid">
+    <table id="planning-table">
+      <thead>
+        <tr>
+          <th style="width:80px;"></th>
+          <th>Lundi</th><th>Mardi</th><th>Mercredi</th>
+          <th>Jeudi</th><th>Vendredi</th><th>Samedi</th><th>Dimanche</th>
+        </tr>
+      </thead>
+      <tbody id="planning-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="courses" class="tab">
+  <div class="courses-header">
+    <h2>Liste de Courses</h2>
+    <button class="btn btn-primary" onclick="generateShoppingList()">🔄 Recalculer</button>
+    <button class="btn btn-secondary" onclick="printList()">🖨️ Imprimer</button>
+    <button class="btn btn-primary" onclick="shareWhatsApp()" style="background:#25d366;">💬 Partager</button>
+  </div>
+  <div id="summary-bar" class="summary-bar" style="display:none;"></div>
+  <div class="shopping-list" id="shopping-list">
+    <div class="empty-state" style="grid-column:1/-1;">Remplissez votre planning pour générer la liste de courses !</div>
+  </div>
+</div>
+
+<script>
+// ===== CONFIG =====
+const API_URL = 'https://script.google.com/macros/s/AKfycbxgPRbQ6YAj7I3WAL5g7F_z2zsSTctEjwfJz9Z5a2gtaJ1j9jfaWyieVD0tlTXOB6uA/exec';
+
+// ===== DATA =====
+let recipes = JSON.parse(localStorage.getItem('mp_recipes') || '[]');
+let planning = JSON.parse(localStorage.getItem('mp_planning') || '{}');
+let editingId = null;
+let syncTimeout = null;
+
+const DAYS = ['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+const MEALS = ['midi','soir'];
+
+// ===== TABS =====
+function showTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(name).classList.add('active');
+  event.target.classList.add('active');
+  if (name === 'planning') renderPlanning();
+  if (name === 'courses') generateShoppingList();
+}
+
+// ===== RECIPES =====
+function normalizeIngredientName(name) {
+  // Trim, lowercase, then capitalize first letter
+  name = name.trim();
+  if (!name) return name;
+  // Remove trailing 's' to singularize simply (carottes -> carotte)
+  // We do a soft approach: just capitalize consistently
+  return name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
+}
+
+function getKnownIngredients() {
+  const set = new Set();
+  recipes.forEach(r => r.ingredients.forEach(i => {
+    if (i.name) set.add(normalizeIngredientName(i.name));
+  }));
+  return [...set].sort();
+}
+
+function addIngredient(name='', qty='', unit='') {
+  const list = document.getElementById('ingredients-list');
+  const row = document.createElement('div');
+  row.className = 'ingredient-row';
+
+  // Wrapper for autocomplete
+  const wrapper = document.createElement('div');
+  wrapper.className = 'ingredient-wrapper';
+  wrapper.style.cssText = 'position:relative;';
+
+  const inp = document.createElement('input');
+  inp.type = 'text';
+  inp.placeholder = 'Ingrédient';
+  inp.value = name;
+  inp.style.width = '100%';
+
+  const dropdown = document.createElement('div');
+  dropdown.className = 'autocomplete-list';
+  dropdown.style.display = 'none';
+
+  let activeIdx = -1;
+
+  inp.addEventListener('input', () => {
+    const val = inp.value.trim().toLowerCase();
+    activeIdx = -1;
+    if (!val) { dropdown.style.display = 'none'; return; }
+    const known = getKnownIngredients();
+    const matches = known.filter(k => k.toLowerCase().includes(val) && k.toLowerCase() !== val);
+    if (!matches.length) { dropdown.style.display = 'none'; return; }
+    dropdown.innerHTML = '';
+    matches.slice(0, 8).forEach(m => {
+      const item = document.createElement('div');
+      item.className = 'autocomplete-item';
+      const idx = m.toLowerCase().indexOf(val);
+      item.innerHTML = m.slice(0, idx) + '<mark>' + m.slice(idx, idx + val.length) + '</mark>' + m.slice(idx + val.length);
+      item.onmousedown = (e) => {
+        e.preventDefault();
+        inp.value = m;
+        dropdown.style.display = 'none';
+      };
+      dropdown.appendChild(item);
+    });
+    dropdown.style.display = 'block';
+  });
+
+  inp.addEventListener('keydown', (e) => {
+    const items = dropdown.querySelectorAll('.autocomplete-item');
+    if (!items.length || dropdown.style.display === 'none') return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); activeIdx = Math.min(activeIdx+1, items.length-1); items.forEach((it,i) => it.classList.toggle('active', i===activeIdx)); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); activeIdx = Math.max(activeIdx-1, 0); items.forEach((it,i) => it.classList.toggle('active', i===activeIdx)); }
+    else if (e.key === 'Enter' && activeIdx >= 0) { e.preventDefault(); inp.value = items[activeIdx].textContent; dropdown.style.display = 'none'; }
+    else if (e.key === 'Escape') { dropdown.style.display = 'none'; }
+  });
+
+  inp.addEventListener('blur', () => setTimeout(() => { dropdown.style.display = 'none'; }, 150));
+
+  wrapper.appendChild(inp);
+  wrapper.appendChild(dropdown);
+
+  const qtyInp = document.createElement('input');
+  qtyInp.type = 'number';
+  qtyInp.placeholder = 'Qté';
+  qtyInp.min = 0;
+  qtyInp.step = 'any';
+  qtyInp.value = qty;
+
+  const unitInp = document.createElement('input');
+  unitInp.type = 'text';
+  unitInp.placeholder = 'Unité (g, ml…)';
+  unitInp.value = unit;
+
+  const delBtn = document.createElement('button');
+  delBtn.className = 'btn-icon';
+  delBtn.textContent = '×';
+  delBtn.onclick = () => removeIngredient(delBtn);
+
+  row.appendChild(wrapper);
+  row.appendChild(qtyInp);
+  row.appendChild(unitInp);
+  row.appendChild(delBtn);
+  list.appendChild(row);
+}
+
+function removeIngredient(btn) {
+  const rows = document.querySelectorAll('.ingredient-row');
+  if (rows.length > 1) btn.parentElement.remove();
+}
+
+function saveRecipe() {
+  const name = document.getElementById('recipe-name').value.trim();
+  if (!name) return alert('Veuillez entrer un nom de recette');
+
+  const rows = document.querySelectorAll('.ingredient-row');
+  const ingredients = [];
+  rows.forEach(row => {
+    const nameInp = row.querySelector('.ingredient-wrapper input');
+    const nums = row.querySelectorAll('input[type="number"]');
+    const unitInp = row.querySelectorAll('input[type="text"]')[1] || row.querySelectorAll('input[type="text"]')[0];
+    // Get the 3 inputs: name (in wrapper), qty (number), unit (last text)
+    const allText = row.querySelectorAll('input[type="text"]');
+    const n = normalizeIngredientName(nameInp ? nameInp.value : (allText[0]?.value || ''));
+    const q = parseFloat(nums[0]?.value);
+    const u = (allText[allText.length - 1]?.value || '').trim().toLowerCase();
+    if (n) ingredients.push({ name: n, qty: isNaN(q) ? 0 : q, unit: u });
+  });
+
+  if (editingId !== null) {
+    const idx = recipes.findIndex(r => r.id === editingId);
+    recipes[idx] = { ...recipes[idx], name, ingredients };
+    editingId = null;
+  } else {
+    recipes.push({ id: Date.now(), name, ingredients });
+  }
+
+  save();
+  resetForm();
+  renderRecipes();
+}
+
+function editRecipe(id) {
+  const r = recipes.find(r => r.id === id);
+  if (!r) return;
+  editingId = id;
+  document.getElementById('recipe-name').value = r.name;
+  document.getElementById('form-title').textContent = 'Modifier la Recette';
+  document.getElementById('save-btn').textContent = 'Mettre à jour';
+  document.getElementById('cancel-btn').style.display = 'block';
+  document.getElementById('ingredients-list').innerHTML = '';
+  r.ingredients.forEach(ing => addIngredient(ing.name, ing.qty, ing.unit));
+  if (document.getElementById('ingredients-list').children.length === 0) addIngredient();
+}
+
+function cancelEdit() {
+  editingId = null;
+  resetForm();
+}
+
+function resetForm() {
+  document.getElementById('recipe-name').value = '';
+  document.getElementById('form-title').textContent = 'Nouvelle Recette';
+  document.getElementById('save-btn').textContent = 'Enregistrer';
+  document.getElementById('cancel-btn').style.display = 'none';
+  document.getElementById('ingredients-list').innerHTML = '';
+  addIngredient();
+}
+
+function deleteRecipe(id) {
+  if (!confirm('Supprimer cette recette ?')) return;
+  recipes = recipes.filter(r => r.id !== id);
+  // Clean planning
+  Object.keys(planning).forEach(k => { if (planning[k].recipeId === id) delete planning[k]; });
+  save();
+  renderRecipes();
+}
+
+function renderRecipes() {
+  const list = document.getElementById('recipe-list');
+  const empty = document.getElementById('no-recipes');
+  document.getElementById('recipe-count').textContent = recipes.length;
+
+  if (recipes.length === 0) {
+    list.innerHTML = '';
+    list.appendChild(empty);
+    return;
+  }
+
+  list.innerHTML = '';
+  recipes.forEach(r => {
+    const div = document.createElement('div');
+    div.className = 'recipe-card';
+    div.innerHTML = `
+      <button class="del-btn" onclick="deleteRecipe(${r.id});event.stopPropagation()">🗑</button>
+      <h3>${r.name}</h3>
+      <p>${r.ingredients.length} ingrédient(s) · ${r.ingredients.map(i => i.name).join(', ')}</p>
+    `;
+    div.onclick = () => editRecipe(r.id);
+    list.appendChild(div);
+  });
+}
+
+// ===== PLANNING =====
+function renderPlanning() {
+  const tbody = document.getElementById('planning-body');
+  tbody.innerHTML = '';
+
+  MEALS.forEach(meal => {
+    const tr = document.createElement('tr');
+    const labelTd = document.createElement('td');
+    labelTd.className = 'meal-label';
+    labelTd.textContent = meal === 'midi' ? '☀️ Midi' : '🌙 Soir';
+    tr.appendChild(labelTd);
+
+    DAYS.forEach(day => {
+      const key = `${day}_${meal}`;
+      const val = planning[key] || {};
+      const td = document.createElement('td');
+      td.className = 'meal-cell';
+
+      const sel = document.createElement('select');
+      sel.style.width = '100%';
+      const opt0 = document.createElement('option');
+      opt0.value = ''; opt0.textContent = '— Aucun —';
+      sel.appendChild(opt0);
+      recipes.forEach(r => {
+        const opt = document.createElement('option');
+        opt.value = r.id;
+        opt.textContent = r.name;
+        if (val.recipeId == r.id) opt.selected = true;
+        sel.appendChild(opt);
+      });
+
+      const pRow = document.createElement('div');
+      pRow.className = 'persons-input';
+      pRow.innerHTML = `<span>👤</span>`;
+      const pInput = document.createElement('input');
+      pInput.type = 'number';
+      pInput.min = 1;
+      pInput.value = val.persons || 2;
+      pInput.placeholder = '2';
+      pRow.appendChild(pInput);
+      pRow.appendChild(document.createTextNode('pers.'));
+
+      sel.onchange = () => savePlanningCell(key, sel, pInput);
+      pInput.onchange = () => savePlanningCell(key, sel, pInput);
+
+      td.appendChild(sel);
+      td.appendChild(pRow);
+      tr.appendChild(td);
+    });
+
+    tbody.appendChild(tr);
+  });
+}
+
+function savePlanningCell(key, sel, pInput) {
+  if (sel.value) {
+    planning[key] = { recipeId: parseInt(sel.value), persons: parseInt(pInput.value) || 2 };
+  } else {
+    delete planning[key];
+  }
+  save();
+}
+
+function clearPlanning() {
+  if (!confirm('Effacer tout le planning ?')) return;
+  planning = {};
+  save();
+  renderPlanning();
+}
+
+// ===== SHOPPING LIST =====
+function generateShoppingList() {
+  const totals = {}; // key: "name|unit" -> { name, unit, qty }
+
+  Object.values(planning).forEach(cell => {
+    const recipe = recipes.find(r => r.id === cell.recipeId);
+    if (!recipe) return;
+    recipe.ingredients.forEach(ing => {
+      const key = `${normalizeIngredientName(ing.name)}|${ing.unit.toLowerCase().trim()}`;
+      if (!totals[key]) totals[key] = { name: ing.name, unit: ing.unit, qty: 0 };
+      totals[key].qty += ing.qty * cell.persons;
+    });
+  });
+
+  const list = document.getElementById('shopping-list');
+  const items = Object.values(totals).sort((a,b) => a.name.localeCompare(b.name));
+
+  if (items.length === 0) {
+    list.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">Aucun repas planifié. Remplissez votre planning d\'abord !</div>';
+    document.getElementById('summary-bar').style.display = 'none';
+    return;
+  }
+
+  // Summary
+  const mealsCount = Object.keys(planning).length;
+  const bar = document.getElementById('summary-bar');
+  bar.style.display = 'block';
+  bar.innerHTML = `<strong>${mealsCount}</strong> repas planifié(s) · <strong>${items.length}</strong> ingrédient(s) à acheter`;
+
+  list.innerHTML = '';
+  items.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'shopping-item';
+    const qty = Number.isInteger(item.qty) ? item.qty : parseFloat(item.qty.toFixed(2));
+    div.innerHTML = `
+      <input type="checkbox" onchange="this.closest('.shopping-item').classList.toggle('checked',this.checked)">
+      <span class="item-name">${item.name}</span>
+      <span class="item-qty">${qty}${item.unit ? ' ' + item.unit : ''}</span>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function shareWhatsApp() {
+  const items = document.querySelectorAll('.shopping-item');
+  if (!items.length) return alert('La liste de courses est vide !');
+
+  // Build text
+  const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  let text = `🛒 *Liste de courses — ${today}*\n\n`;
+
+  items.forEach(item => {
+    const name = item.querySelector('.item-name')?.textContent || '';
+    const qty = item.querySelector('.item-qty')?.textContent || '';
+    const checked = item.classList.contains('checked');
+    if (!checked) text += `☐ ${name} — ${qty}\n`;
+  });
+
+  // Check if any items were already checked off
+  const checkedItems = [...items].filter(i => i.classList.contains('checked'));
+  if (checkedItems.length > 0) {
+    text += `\n✅ *Déjà dans le placard*\n`;
+    checkedItems.forEach(item => {
+      const name = item.querySelector('.item-name')?.textContent || '';
+      text += `✓ ${name}\n`;
+    });
+  }
+
+  text += `\n_Généré par Marie Menu Planner_`;
+
+  // Use Web Share API if available (mobile), otherwise fall back to WhatsApp URL
+  if (navigator.share) {
+    navigator.share({ text }).catch(() => {});
+  } else {
+    const url = 'https://wa.me/?text=' + encodeURIComponent(text);
+    window.open(url, '_blank');
+  }
+}
+
+
+  window.print();
+}
+
+// ===== PERSIST =====
+function save() {
+  // Save locally immediately (instant feedback)
+  localStorage.setItem('mp_recipes', JSON.stringify(recipes));
+  localStorage.setItem('mp_planning', JSON.stringify(planning));
+  // Debounce sync to Google Sheets (wait 1.5s after last change)
+  clearTimeout(syncTimeout);
+  syncTimeout = setTimeout(syncToSheets, 1500);
+  setSyncStatus('saving');
+}
+
+function setSyncStatus(status) {
+  const el = document.getElementById('sync-status');
+  if (!el) return;
+  if (status === 'saving') { el.textContent = '⏳ Sauvegarde...'; el.style.color = 'var(--gold)'; }
+  if (status === 'saved')  { el.textContent = '✅ Synchronisé'; el.style.color = 'var(--sage)'; }
+  if (status === 'error')  { el.textContent = '⚠️ Hors-ligne (données locales)'; el.style.color = 'var(--rust)'; }
+}
+
+async function syncToSheets() {
+  try {
+    await Promise.all([
+      fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'saveRecipes', recipes })
+      }),
+      fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'savePlanning', planning })
+      })
+    ]);
+    setSyncStatus('saved');
+  } catch (e) {
+    setSyncStatus('error');
+  }
+}
+
+async function loadFromSheets() {
+  setSyncStatus('saving');
+  try {
+    const [rRes, pRes] = await Promise.all([
+      fetch(API_URL + '?action=getRecipes'),
+      fetch(API_URL + '?action=getPlanning')
+    ]);
+    const rData = await rRes.json();
+    const pData = await pRes.json();
+
+    // Parse recipes (rows: [id, name, ingredients_json])
+    if (rData.length > 1) {
+      recipes = rData.slice(1).map(row => ({
+        id: parseInt(row[0]),
+        name: row[1],
+        ingredients: JSON.parse(row[2] || '[]')
+      }));
+      localStorage.setItem('mp_recipes', JSON.stringify(recipes));
+    }
+
+    // Parse planning (rows: [key, recipeId, persons])
+    if (pData.length > 1) {
+      planning = {};
+      pData.slice(1).forEach(row => {
+        planning[row[0]] = { recipeId: parseInt(row[1]), persons: parseInt(row[2]) };
+      });
+      localStorage.setItem('mp_planning', JSON.stringify(planning));
+    }
+
+    setSyncStatus('saved');
+  } catch (e) {
+    setSyncStatus('error');
+  }
+  renderRecipes();
+}
+
+// ===== PRELOADED RECIPES FROM EXCEL =====
+const EXCEL_RECIPES = [{"id":1,"name":"Croustillants betterave","ingredients":[{"name":"Feuille de brick","qty":3.0,"unit":"unité"},{"name":"Betterave cuite","qty":165.0,"unit":"g"},{"name":"Fromage frais aux herbes","qty":100.0,"unit":"g"},{"name":"Noix (cerneaux)","qty":10.0,"unit":"g"},{"name":"Zaatar (épices)","qty":0.5,"unit":"cc"},{"name":"Salade verte","qty":30.0,"unit":"g"}]},{"id":2,"name":"Tacos tofu laqué","ingredients":[{"name":"Tofu nature","qty":125.0,"unit":"g"},{"name":"Tortillas (blé)","qty":2.0,"unit":"unité"},{"name":"Carotte râpée","qty":75.0,"unit":"g"},{"name":"Concombre","qty":1.0,"unit":"unité"},{"name":"Cacahuètes","qty":10.0,"unit":"g"},{"name":"Ail","qty":1.0,"unit":"unité"}]},{"id":3,"name":"Taco Torte","ingredients":[{"name":"Tortillas (blé)","qty":2.0,"unit":"unité"},{"name":"Haricots rouges (conserve)","qty":100.0,"unit":"g"},{"name":"Chair de tomates","qty":100.0,"unit":"ml"},{"name":"Cheddar râpé","qty":60.0,"unit":"g"},{"name":"Crème fraîche","qty":25.0,"unit":"g"},{"name":"Poivron rouge","qty":0.5,"unit":"unité"},{"name":"Oignon rouge","qty":1.0,"unit":"unité"},{"name":"Salade","qty":25.0,"unit":"g"},{"name":"Ail","qty":1.0,"unit":"unité"},{"name":"Coriandre","qty":1.0,"unit":"unité"}]},{"id":4,"name":"Burger Portobello","ingredients":[{"name":"Champignon portobello","qty":1.0,"unit":"unité"},{"name":"Pain burger","qty":1.0,"unit":"unité"},{"name":"Cheddar (tranche)","qty":25.0,"unit":"g"},{"name":"Oignon rouge","qty":0.5,"unit":"unité"},{"name":"Pommes de terre (potatoes)","qty":250.0,"unit":"g"},{"name":"Sauce bbq (si version bbq)","qty":1.0,"unit":"cs"},{"name":"Mayonnaise / aïoli","qty":25.0,"unit":"g"},{"name":"Salade","qty":30.0,"unit":"g"}]},{"id":5,"name":"Chakchouka chèvre","ingredients":[{"name":"Œuf","qty":2.0,"unit":"unité"},{"name":"Fromage de chèvre frais","qty":50.0,"unit":"g"},{"name":"Chair de tomates (conserve)","qty":100.0,"unit":"g"},{"name":"Poivron rouge","qty":0.5,"unit":"unité"},{"name":"Oignon","qty":0.5,"unit":"unité"},{"name":"Ail","qty":1.0,"unit":"unité"},{"name":"Persil","qty":1.0,"unit":"unité"}]},{"id":6,"name":"Tartine Camembert","ingredients":[{"name":"Pain de campagne (tranches)","qty":2.0,"unit":"unité"},{"name":"Camembert","qty":80.0,"unit":"g"},{"name":"Pomme (gala ou pink lady)","qty":1.0,"unit":"unité"},{"name":"Oignon jaune","qty":0.5,"unit":"unité"},{"name":"Miel","qty":1.0,"unit":"cc"},{"name":"Noix (cerneaux)","qty":10.0,"unit":"g"},{"name":"Salade","qty":30.0,"unit":"g"},{"name":"Ciboulette","qty":1.0,"unit":"unité"}]},{"id":7,"name":"Enchiladas Haricots","ingredients":[{"name":"Tortillas (maïs ou blé)","qty":2.0,"unit":"unité"},{"name":"Haricots noirs (conserve)","qty":120.0,"unit":"g"},{"name":"Chair de tomates","qty":100.0,"unit":"ml"},{"name":"Fromage râpé (emmental)","qty":40.0,"unit":"g"},{"name":"Crème fraîche","qty":20.0,"unit":"g"},{"name":"Épices mexicaines","qty":1.0,"unit":"cc"},{"name":"Oignon","qty":1.0,"unit":"unité"},{"name":"Ail","qty":0.5,"unit":"unité"},{"name":"Coriandre","qty":1.0,"unit":"unité"},{"name":"Poivron rouge","qty":0.5,"unit":"unité"},{"name":"Quinoa","qty":25.0,"unit":"g"},{"name":"Pesto rosso","qty":20.0,"unit":"g"}]},{"id":8,"name":"Courgettes Labneh","ingredients":[{"name":"Courgette","qty":0.5,"unit":"unité"},{"name":"Tomates cerises","qty":60.0,"unit":"g"},{"name":"Labneh (ou yaourt grec)","qty":40.0,"unit":"g"},{"name":"Pistaches","qty":10.0,"unit":"g"},{"name":"Pain pita","qty":1.0,"unit":"unité"},{"name":"Coriandre","qty":1.0,"unit":"unité"},{"name":"Menthe","qty":1.0,"unit":"unité"},{"name":"Ail","qty":1.0,"unit":"unité"},{"name":"Echalote","qty":1.0,"unit":"unité"},{"name":"Couscous perlé","qty":75.0,"unit":"g"}]},{"id":9,"name":"Risotto Tomate Coco","ingredients":[{"name":"Riz arborio (risotto)","qty":75.0,"unit":"g"},{"name":"Lait de coco","qty":80.0,"unit":"ml"},{"name":"Concentré de tomates","qty":1.0,"unit":"cs"},{"name":"Tomates cerises","qty":125.0,"unit":"g"},{"name":"Ail","qty":0.5,"unit":"unité"},{"name":"Oignon","qty":0.5,"unit":"unité"},{"name":"Pecorino râpé","qty":20.0,"unit":"g"},{"name":"Basilic","qty":1.0,"unit":"unité"},{"name":"Salade","qty":40.0,"unit":"g"}]},{"id":10,"name":"Curry Épinards","ingredients":[{"name":"Riz basmati","qty":85.0,"unit":"g"},{"name":"Épinards frais","qty":100.0,"unit":"g"},{"name":"Lait de coco","qty":50.0,"unit":"ml"},{"name":"Oignon","qty":0.5,"unit":"unité"},{"name":"Ail","qty":1.0,"unit":"unité"},{"name":"Tomate","qty":1.0,"unit":"unité"},{"name":"Noix de cajou","qty":10.0,"unit":"g"},{"name":"Coco râpée","qty":5.0,"unit":"g"},{"name":"Oeuf","qty":1.0,"unit":"unité"}]},{"id":11,"name":"Risotto Truffe","ingredients":[{"name":"Riz arborio (risotto)","qty":75.0,"unit":"g"},{"name":"Champignons de paris","qty":125.0,"unit":"g"},{"name":"Parmesan râpé","qty":20.0,"unit":"g"},{"name":"Ail","qty":0.5,"unit":"unité"},{"name":"Persil","qty":1.0,"unit":"unité"},{"name":"Echalote","qty":0.5,"unit":"unité"}]},{"id":12,"name":"Merlu sauce herbes","ingredients":[{"name":"Filet de merlu","qty":1.0,"unit":"unité"},{"name":"Couscous perlé","qty":75.0,"unit":"g"},{"name":"Persil","qty":5.0,"unit":"g"},{"name":"Citron jaune","qty":0.25,"unit":"unité"},{"name":"Carotte","qty":0.5,"unit":"unité"},{"name":"Tomate","qty":1.0,"unit":"unité"},{"name":"Oignon","qty":0.5,"unit":"unité"}]},{"id":13,"name":"Lieu au pecorino","ingredients":[{"name":"Filet de lieu","qty":1.0,"unit":"unité"},{"name":"Pecorino râpé","qty":15.0,"unit":"g"},{"name":"Poireau","qty":0.5,"unit":"unité"},{"name":"Citron jaune","qty":0.25,"unit":"unité"},{"name":"Pommes de terre","qty":250.0,"unit":"g"},{"name":"Ail","qty":1.0,"unit":"unité"},{"name":"Crème fraîche","qty":15.0,"unit":"g"},{"name":"Thym","qty":5.0,"unit":"g"}]},{"id":14,"name":"Lieu meunière","ingredients":[{"name":"Filet de lieu","qty":1.0,"unit":"unité"},{"name":"Épinards frais","qty":100.0,"unit":"g"},{"name":"Carotte","qty":1.0,"unit":"unité"},{"name":"Ail","qty":1.0,"unit":"unité"},{"name":"Oignon","qty":0.5,"unit":"unité"},{"name":"Citron jaune","qty":0.25,"unit":"unité"},{"name":"Lentilles corail","qty":30.0,"unit":"g"},{"name":"Amandes effilées","qty":10.0,"unit":"g"}]},{"id":15,"name":"Lieu sauce fenouil","ingredients":[{"name":"Filet de lieu noir","qty":1.0,"unit":"unité"},{"name":"Fenouil","qty":0.5,"unit":"unité"},{"name":"Crème épaisse","qty":50.0,"unit":"g"},{"name":"Citron vert","qty":0.25,"unit":"unité"},{"name":"Couscous perlé","qty":50.0,"unit":"g"},{"name":"Oignon","qty":0.5,"unit":"unité"},{"name":"Ail","qty":0.5,"unit":"unité"},{"name":"Carotte","qty":0.5,"unit":"unité"},{"name":"Concentré de tomates","qty":0.25,"unit":"unité"}]},{"id":16,"name":"Lieu sauce romesco","ingredients":[{"name":"Filet de lieu noir","qty":1.0,"unit":"unité"},{"name":"Brocoli","qty":100.0,"unit":"g"},{"name":"Amandes","qty":10.0,"unit":"g"},{"name":"Ail","qty":0.25,"unit":"unité"},{"name":"Echalote","qty":0.5,"unit":"unité"},{"name":"Grenailles rouges","qty":250.0,"unit":"g"},{"name":"Thym séché","qty":0.5,"unit":"unité"},{"name":"Tomates cerises en conserve","qty":50.0,"unit":"g"}]},{"id":17,"name":"Crevettes au beurre","ingredients":[{"name":"Crevettes","qty":160.0,"unit":"g"},{"name":"Courgette","qty":0.5,"unit":"unité"},{"name":"Citron","qty":0.5,"unit":"unité"},{"name":"Riz","qty":85.0,"unit":"g"},{"name":"Noix de cajou","qty":10.0,"unit":"g"},{"name":"Oignon","qty":0.5,"unit":"unité"},{"name":"Ail","qty":1.0,"unit":"unité"},{"name":"Persil","qty":5.0,"unit":"g"}]},{"id":18,"name":"One pot orzo & crevettes","ingredients":[{"name":"Crevettes","qty":80.0,"unit":"g"},{"name":"Orzo (pâtes langues d'oiseau)","qty":75.0,"unit":"g"},{"name":"Tomates séchées","qty":25.0,"unit":"g"},{"name":"Jeunes pousses d'épinards","qty":50.0,"unit":"g"},{"name":"Ail","qty":0.5,"unit":"unité"},{"name":"Oignon","qty":0.5,"unit":"unité"},{"name":"Copeaux parmesan","qty":10.0,"unit":"g"}]},{"id":19,"name":"Crevettes Louisiane","ingredients":[{"name":"Crevettes","qty":120.0,"unit":"g"},{"name":"Chapelure panko","qty":20.0,"unit":"g"},{"name":"Pommes de terre","qty":250.0,"unit":"g"},{"name":"Citron","qty":0.25,"unit":"unité"},{"name":"Yaourt à la grecque","qty":50.0,"unit":"g"},{"name":"Mélange carotte, chou rouge et blanc","qty":0.5,"unit":"unité"},{"name":"Ciboulette","qty":1.0,"unit":"unité"},{"name":"Aïoli","qty":50.0,"unit":"g"}]},{"id":20,"name":"Crevettes panées avocat","ingredients":[{"name":"Crevettes décortiquées","qty":80.0,"unit":"g"},{"name":"Avocat","qty":0.5,"unit":"unité"},{"name":"Chapelure panko","qty":25.0,"unit":"g"},{"name":"Salade","qty":30.0,"unit":"g"},{"name":"Ail","qty":0.5,"unit":"unité"},{"name":"Concombre","qty":0.5,"unit":"unité"},{"name":"Poivron rouge","qty":0.5,"unit":"unité"},{"name":"Citron","qty":0.25,"unit":"unité"},{"name":"Mayonnaise","qty":25.0,"unit":"g"}]},{"id":21,"name":"Couscous crevettes chorizo","ingredients":[{"name":"Crevettes décortiquées","qty":80.0,"unit":"g"},{"name":"Chorizo (en dés)","qty":50.0,"unit":"g"},{"name":"Couscous perlé","qty":75.0,"unit":"g"},{"name":"Poivron jaune","qty":0.5,"unit":"unité"},{"name":"Oignon","qty":0.5,"unit":"unité"},{"name":"Ail","qty":0.5,"unit":"unité"}]},{"id":22,"name":"Chorba Addess","ingredients":[{"name":"Lentilles corail","qty":90.0,"unit":"g"},{"name":"Oignon jaune","qty":0.5,"unit":"unité"},{"name":"Carotte","qty":0.5,"unit":"unité"},{"name":"Concentré de tomates","qty":20.0,"unit":"ml"},{"name":"Bouillon de légumes (cube)","qty":0.5,"unit":"unité"},{"name":"Citron jaune","qty":0.25,"unit":"unité"},{"name":"Amandes effilées","qty":10.0,"unit":"g"},{"name":"Persil","qty":10.0,"unit":"g"},{"name":"Feta","qty":50.0,"unit":"g"},{"name":"Ail","qty":0.5,"unit":"unité"},{"name":"Yaourt à la grecque","qty":50.0,"unit":"g"}]},{"id":23,"name":"Velouté Butternut","ingredients":[{"name":"Courge butternut (coupée)","qty":0.5,"unit":"unité"},{"name":"Ail","qty":0.5,"unit":"unité"},{"name":"Echalote","qty":1.0,"unit":"unité"},{"name":"Cerneaux de noix","qty":10.0,"unit":"g"},{"name":"Crème liquide","qty":50.0,"unit":"g"},{"name":"Bleu","qty":50.0,"unit":"g"},{"name":"Salade","qty":20.0,"unit":"g"}]},{"id":24,"name":"Rajma Makhani","ingredients":[{"name":"Haricots noirs (conserve)","qty":150.0,"unit":"g"},{"name":"Tomates semi séchées","qty":30.0,"unit":"g"},{"name":"Crème épaisse","qty":25.0,"unit":"g"},{"name":"Gingembre frais","qty":5.0,"unit":"g"},{"name":"Ail","qty":1.0,"unit":"unité"},{"name":"Carotte","qty":0.5,"unit":"unité"},{"name":"Aneth","qty":5.0,"unit":"g"},{"name":"Pain naan","qty":1.0,"unit":"unité"},{"name":"Amandes effilées","qty":10.0,"unit":"g"},{"name":"Oignon","qty":0.5,"unit":"unité"}]},{"id":25,"name":"Soupe Patate Douce","ingredients":[{"name":"Patate douce","qty":150.0,"unit":"g"},{"name":"Carotte","qty":0.5,"unit":"unité"},{"name":"Lait de coco","qty":200.0,"unit":"ml"},{"name":"Mélange masala","qty":1.0,"unit":"cc"},{"name":"Oignon nouveau","qty":25.0,"unit":"g"},{"name":"Citron","qty":0.25,"unit":"unité"},{"name":"Haricots rouges (conserve)","qty":150.0,"unit":"g"},{"name":"Chair de tomates","qty":150.0,"unit":"g"},{"name":"Thym séché","qty":5.0,"unit":"g"},{"name":"Ail","qty":0.5,"unit":"unité"}]},{"id":26,"name":"Soupe Aztèque","ingredients":[{"name":"Poivron rouge","qty":0.5,"unit":"unité"},{"name":"Oignon","qty":0.5,"unit":"unité"},{"name":"Citron","qty":0.25,"unit":"unité"},{"name":"Coriande","qty":5.0,"unit":"g"},{"name":"Avocat","qty":0.5,"unit":"unité"},{"name":"Chair de tomates","qty":50.0,"unit":"g"},{"name":"Maïs (conserve)","qty":50.0,"unit":"g"},{"name":"Tortillas (en lanières)","qty":1.0,"unit":"unité"},{"name":"Fromage à la grecque","qty":25.0,"unit":"g"},{"name":"Yaourt à la grecque","qty":40.0,"unit":"g"}]},{"id":27,"name":"Bowl Saumon Avocat","ingredients":[{"name":"Saumon fumé","qty":75.0,"unit":"g"},{"name":"Avocat","qty":0.5,"unit":"unité"},{"name":"Pommes de terre grenailles","qty":200.0,"unit":"g"},{"name":"Citron vert","qty":0.5,"unit":"unité"},{"name":"Fromage frais (type st moret)","qty":1.0,"unit":"cs"},{"name":"Ciboulette","qty":2.0,"unit":"g"},{"name":"Salade","qty":30.0,"unit":"g"}]},{"id":28,"name":"Salade Orzo Curry","ingredients":[{"name":"Crevettes décortiquées","qty":100.0,"unit":"g"},{"name":"Orzo","qty":75.0,"unit":"g"},{"name":"Ail","qty":0.5,"unit":"unité"},{"name":"Echalote","qty":0.5,"unit":"unité"},{"name":"Menthe","qty":0.5,"unit":"unité"},{"name":"Citron vert","qty":0.5,"unit":"unité"},{"name":"Radis","qty":0.5,"unit":"unité"},{"name":"Mélange de carotte, chou rouge et blanc","qty":50.0,"unit":"g"},{"name":"Cacahuètes","qty":5.0,"unit":"g"}]},{"id":29,"name":"Bowl Couscous Crevettes","ingredients":[{"name":"Crevettes décortiquées","qty":80.0,"unit":"g"},{"name":"Couscous perlé","qty":35.0,"unit":"g"},{"name":"Avocat","qty":0.5,"unit":"unité"},{"name":"Citron vert","qty":0.5,"unit":"unité"},{"name":"Piment","qty":0.25,"unit":"unité"},{"name":"Ail","qty":1.0,"unit":"unité"},{"name":"Courgette","qty":0.5,"unit":"unité"},{"name":"Coriandre","qty":5.0,"unit":"g"},{"name":"Salade","qty":20.0,"unit":"g"}]},{"id":30,"name":"Salade Lyonnaise","ingredients":[{"name":"Lardons fumés","qty":75.0,"unit":"g"},{"name":"Œuf","qty":1.0,"unit":"unité"},{"name":"Salade","qty":50.0,"unit":"g"},{"name":"Croûtons de pain","qty":20.0,"unit":"g"},{"name":"Radis","qty":1.0,"unit":"unité"},{"name":"Echalote","qty":0.25,"unit":"unité"},{"name":"Persil","qty":0.25,"unit":"unité"},{"name":"Cantal","qty":0.5,"unit":"unité"},{"name":"Ail","qty":0.25,"unit":"unité"}]},{"id":31,"name":"Okinawa Taco Rice","ingredients":[{"name":"Bœuf haché","qty":100.0,"unit":"g"},{"name":"Riz","qty":60.0,"unit":"g"},{"name":"Salade","qty":30.0,"unit":"g"},{"name":"Tomate","qty":1.0,"unit":"unité"},{"name":"Oignon rouge","qty":0.5,"unit":"unité"},{"name":"Ail","qty":0.5,"unit":"unité"},{"name":"Coriandre","qty":0.25,"unit":"unité"},{"name":"Citron vert","qty":0.25,"unit":"unité"},{"name":"Fromage râpé","qty":25.0,"unit":"g"}]},{"id":32,"name":"Linguine Chorizo","ingredients":[{"name":"Linguine","qty":90.0,"unit":"g"},{"name":"Chorizo","qty":40.0,"unit":"g"},{"name":"Crème liquide","qty":25.0,"unit":"ml"},{"name":"Noix","qty":5.0,"unit":"g"},{"name":"Oignon","qty":0.5,"unit":"unité"},{"name":"Ail","qty":1.0,"unit":"unité"},{"name":"Epinards","qty":0.5,"unit":"unité"},{"name":"Fromage râpé","qty":25.0,"unit":"g"}]},{"id":33,"name":"Penne Tomates Séchées","ingredients":[{"name":"Penne","qty":90.0,"unit":"g"},{"name":"Tomates séchées","qty":70.0,"unit":"g"},{"name":"Crème liquide","qty":50.0,"unit":"ml"},{"name":"Salade","qty":20.0,"unit":"g"},{"name":"Carotte","qty":0.5,"unit":"unité"},{"name":"Ail","qty":0.5,"unit":"unité"},{"name":"Oignon","qty":0.5,"unit":"unité"},{"name":"Parmesan râpé","qty":25.0,"unit":"g"}]},{"id":34,"name":"Farfalle Lardons Courgette","ingredients":[{"name":"Farfalles","qty":90.0,"unit":"g"},{"name":"Lardons","qty":75.0,"unit":"g"},{"name":"Courgette","qty":0.5,"unit":"unité"},{"name":"Persil","qty":0.5,"unit":"unité"},{"name":"Citron","qty":0.25,"unit":"unité"},{"name":"Ail","qty":0.5,"unit":"unité"},{"name":"Parmesan râpé","qty":25.0,"unit":"g"},{"name":"Fromage frais aux herbes","qty":50.0,"unit":"g"}]},{"id":35,"name":"Orecchiette Porc Romarin","ingredients":[{"name":"Orecchiette","qty":70.0,"unit":"g"},{"name":"Tranches de carré de porc","qty":100.0,"unit":"g"},{"name":"Romarin séché","qty":0.25,"unit":"unité"},{"name":"Echalote","qty":0.5,"unit":"unité"},{"name":"Poireau","qty":0.5,"unit":"unité"},{"name":"Salade","qty":20.0,"unit":"g"},{"name":"Crème fraîche","qty":100.0,"unit":"ml"}]},{"id":36,"name":"Farfalle Pesto Épinards","ingredients":[{"name":"Farfalle","qty":90.0,"unit":"g"},{"name":"Épinards frais","qty":75.0,"unit":"g"},{"name":"Ail","qty":1.0,"unit":"unité"},{"name":"Citron","qty":0.25,"unit":"unité"},{"name":"Basilic","qty":1.0,"unit":"unité"},{"name":"Parmesan râpé","qty":20.0,"unit":"g"},{"name":"Pignons ou noix de cajou","qty":10.0,"unit":"g"},{"name":"Tomates séchées","qty":35.0,"unit":"g"}]},{"id":37,"name":"Conchiglie Pesto Rosso","ingredients":[{"name":"Conchiglie","qty":90.0,"unit":"g"},{"name":"Pesto rosso","qty":0.5,"unit":"unité"},{"name":"Tomates séchées","qty":0.5,"unit":"unité"},{"name":"Parmesan râpé","qty":60.0,"unit":"g"},{"name":"Fromage frais aux herbes","qty":50.0,"unit":"g"},{"name":"Salade","qty":20.0,"unit":"g"},{"name":"Echalote","qty":0.5,"unit":"unité"},{"name":"Persil","qty":0.5,"unit":"unité"}]},{"id":38,"name":"Rigatoni Bacon Bleu","ingredients":[{"name":"Rigatoni","qty":90.0,"unit":"g"},{"name":"Bacon (tranches ou dés)","qty":65.0,"unit":"g"},{"name":"Fromage bleu (gorgonzola/st agur)","qty":40.0,"unit":"g"},{"name":"Noix","qty":5.0,"unit":"g"},{"name":"Oignon","qty":0.5,"unit":"unité"},{"name":"Ciboulette","qty":0.25,"unit":"unité"},{"name":"Crème fraîche","qty":50.0,"unit":"ml"}]},{"id":39,"name":"Nouilles Satay Portobello","ingredients":[{"name":"Nouilles de blé","qty":100.0,"unit":"g"},{"name":"Champignon portobello","qty":1.0,"unit":"unité"},{"name":"Beurre de cacahuète","qty":1.0,"unit":"cs"},{"name":"Cacahuètes","qty":10.0,"unit":"g"},{"name":"Pak choi","qty":0.5,"unit":"unité"},{"name":"Ail","qty":0.5,"unit":"unité"},{"name":"Oignon nouveau","qty":1.0,"unit":"unité"}]},{"id":40,"name":"Orzo Ossau Iraty","ingredients":[{"name":"Orzo","qty":75.0,"unit":"g"},{"name":"Ossau-iraty","qty":35.0,"unit":"g"},{"name":"Parmesan râpé","qty":20.0,"unit":"g"},{"name":"Persil","qty":0.5,"unit":"unité"},{"name":"Courgette","qty":0.75,"unit":"unité"},{"name":"Ail","qty":1.0,"unit":"unité"},{"name":"Oignon","qty":0.5,"unit":"unité"},{"name":"Tomate","qty":1.0,"unit":"unité"}]},{"id":41,"name":"Tarte chèvre miel","ingredients":[{"name":"Pâte feuilletée","qty":0.5,"unit":"unité"},{"name":"Bûche de chèvre","qty":35.0,"unit":"g"},{"name":"Crème épaisse","qty":25.0,"unit":"g"},{"name":"Parmesan râpé","qty":10.0,"unit":"g"},{"name":"Oignon rouge","qty":1.0,"unit":"unité"},{"name":"Miel","qty":1.0,"unit":"cs"},{"name":"Noix","qty":20.0,"unit":"g"},{"name":"Roquette","qty":30.0,"unit":"g"},{"name":"Ail","qty":0.5,"unit":"g"},{"name":"Ciboulette","qty":0.5,"unit":"g"}]},{"id":42,"name":"Tatin oignons burrata","ingredients":[{"name":"Pâte feuilletée","qty":0.5,"unit":"unité"},{"name":"Burrata","qty":0.5,"unit":"unité"},{"name":"Oignon rouge","qty":3.0,"unit":"unité"},{"name":"Salade","qty":30.0,"unit":"g"}]},{"id":43,"name":"Naan Ricotta Épinards","ingredients":[{"name":"Pain naan","qty":1.0,"unit":"unité"},{"name":"Ricotta","qty":60.0,"unit":"g"},{"name":"Mozzarella","qty":0.5,"unit":"unité"},{"name":"Épinards frais","qty":100.0,"unit":"g"},{"name":"Ail","qty":0.5,"unit":"gousse"},{"name":"Basilic","qty":1.0,"unit":"unité"},{"name":"Salade","qty":20.0,"unit":"g"}]},{"id":44,"name":"Naan Bianca Champignons","ingredients":[{"name":"Pain naan","qty":1.0,"unit":"unité"},{"name":"Parmesan râpé","qty":20.0,"unit":"g"},{"name":"Mozzarella","qty":20.0,"unit":"g"},{"name":"Champignons de paris","qty":125.0,"unit":"g"},{"name":"Oignon jaune","qty":0.5,"unit":"unité"},{"name":"Ail","qty":1.0,"unit":"unité"},{"name":"Salade","qty":30.0,"unit":"g"}]},{"id":45,"name":"Naan Regina","ingredients":[{"name":"Pain naan","qty":1.0,"unit":"unité"},{"name":"Passata de tomates","qty":60.0,"unit":"g"},{"name":"Jambon blanc","qty":40.0,"unit":"g"},{"name":"Champignons de paris","qty":60.0,"unit":"g"},{"name":"Ail","qty":1.0,"unit":"unité"},{"name":"Salade","qty":30.0,"unit":"g"},{"name":"Mozzarella râpée","qty":20.0,"unit":"g"}]}];
+
+function importExcelRecipes() {
+  const existing = recipes.map(r => r.name.toLowerCase());
+  let added = 0;
+  const maxId = recipes.length ? Math.max(...recipes.map(r => r.id)) : 0;
+
+  EXCEL_RECIPES.forEach((r, i) => {
+    if (!existing.includes(r.name.toLowerCase())) {
+      recipes.push({ ...r, id: maxId + i + 1 });
+      added++;
+    }
+  });
+
+  save();
+  renderRecipes();
+
+  if (added === 0) {
+    alert('Toutes les recettes sont déjà importées !');
+  } else {
+    alert(`✅ ${added} recette(s) importée(s) avec succès !`);
+  }
+}
+
+// ===== INIT =====
+resetForm();
+renderRecipes();
+// Load from Google Sheets on startup
+loadFromSheets();
+</script>
+</body>
+</html>
